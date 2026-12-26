@@ -1,0 +1,118 @@
+/* Wend: letters are stepping stones, and each word you find is a ribbon laid across them. */
+
+:root {
+  --page: #e8f3f3;
+  --board: #ffffff;
+  --ink: #10323a;
+  --soft: #4a6a71;
+  --accent: #0f6370;
+  --on-accent: #ffffff;
+  --wall: #b9d2d4;
+  --slot: #8fb0b4;
+  --trace: #10323a;
+  --on-trace: #ffffff;
+  --wrong: #d5dfe0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #10211f;
+    --board: #1f3634;
+    --ink: #e4f4f2;
+    --soft: #9dbdb9;
+    --accent: #6fd0cf;
+    --on-accent: #10323a;
+    --wall: #10211f;
+    --slot: #5d7f7c;
+    --trace: #e4f4f2;
+    --on-trace: #10323a;
+    --wrong: #3d5552;
+    --error: #ff9a90;
+  }
+}
+
+.w0 { --w: #e39a2d; }
+.w1 { --w: #6fb3d9; }
+.w2 { --w: #e68aa5; }
+.w3 { --w: #9cc25a; }
+.w4 { --w: #b79be0; }
+.w5 { --w: #e8815a; }
+.w6 { --w: #5cc0a4; }
+
+.board {
+  grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr));
+  width: min(100%, max(240px, calc(100dvh - 390px)));
+  background: var(--board);
+  container-type: inline-size;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.cell {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  font-size: calc(50cqw / var(--n));
+  font-weight: 700;
+  line-height: 1;
+}
+.cell.wall { background: var(--wall); }
+.cell.taken { color: #10323a; }
+.cell.tracing { color: var(--on-trace); }
+.cell:focus-visible { outline-offset: -4px; }
+.cell.glow::after { content: ''; position: absolute; inset: 9%; border: 4px solid var(--accent); border-radius: 50%; animation: pop 260ms ease-out; }
+
+.ribbons { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ribbons polyline { fill: none; stroke-width: 0.76; stroke-linecap: round; stroke-linejoin: round; }
+.ribbons .found { stroke: var(--w); }
+.ribbons .trace { stroke: var(--trace); }
+.ribbons .wrong { stroke: var(--wrong); }
+
+.board.won .cell { animation: hop 480ms ease-in-out; }
+
+/* One slot per letter, so the word lengths show from the start. */
+.words { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; padding-top: 16px; }
+.word { display: flex; gap: 3px; }
+.word span {
+  width: 14px;
+  height: 22px;
+  border-bottom: 2px solid var(--slot);
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.word.found { padding: 0 6px; margin: 0 -6px; border-radius: 6px; background: var(--w); color: #10323a; }
+.word.found span { border-color: transparent; }
+
+.message { min-height: 52px; }
+
+.win { flex-wrap: wrap; }
+.win-text { flex-basis: 100%; }
+.win .primary { flex: 1; }
+
+@media (min-width: 900px), (orientation: landscape) and (max-height: 560px) {
+  .app { grid-template-rows: auto auto auto 1fr auto; }
+  .board { grid-area: 1 / 1 / 6 / 2; width: min(100dvh - 48px, 100vw - 340px, 720px); }
+  .words { grid-area: 3 / 2; flex-direction: column; align-items: flex-start; padding-top: 8px; }
+  .word span { width: 20px; height: 28px; font-size: 20px; line-height: 26px; }
+  .message { grid-area: 4 / 2; }
+  .foot { grid-area: 5 / 2; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .board { width: calc(100dvh - 24px); }
+  .words { flex-direction: row; justify-content: flex-start; gap: 4px 14px; padding-top: 0; }
+  .word span { width: 14px; height: 22px; font-size: 16px; line-height: 20px; }
+}
+
+/* Rules pictures */
+.r-cell { fill: var(--board); }
+.r-wall { fill: var(--wall); }
+.r-a { fill: none; stroke: #e39a2d; stroke-width: 17; stroke-linecap: round; stroke-linejoin: round; }
+.r-b { fill: none; stroke: #6fb3d9; stroke-width: 17; stroke-linecap: round; stroke-linejoin: round; }
+.r-l { font-size: 13px; font-weight: 700; text-anchor: middle; fill: var(--ink); }
+.r-on { fill: #10323a; }
+.r-slot { stroke: var(--slot); stroke-width: 2; }
